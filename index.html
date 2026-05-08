@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ThyroAI — Thyroid Disease Classification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-pulse"></div>
+      <span class="logo-text">Thyro<em>AI</em></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#predict" class="nav-link" onclick="showSection('predict')">Diagnose</a></li>
+      <li><a href="#batch" class="nav-link" onclick="showSection('batch')">Batch</a></li>
+      <li><a href="#dashboard" class="nav-link" onclick="showSection('dashboard')">Dashboard</a></li>
+      <li><a href="#contact" class="nav-link" onclick="showSection('contact')">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <svg class="hero-grid" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(99,210,190,0.07)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/></svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">UCI Thyroid Dataset · 27 Classes · 10 Models</div>
+    <h1 class="hero-title">Intelligent Thyroid<br/><em>Disease Classification</em></h1>
+    <p class="hero-sub">Clinical-grade AI for early detection and classification of thyroid disorders — powered by Gradient Boosting, ensemble methods, and deep neural networks.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showSection('predict')">Start Diagnosis</button>
+      <button class="btn btn-ghost" onclick="showSection('dashboard')">View Analytics</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">88.88%</span><span class="stat-label">Peak Accuracy</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">27</span><span class="stat-label">Disease Classes</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">10</span><span class="stat-label">ML Models</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ MAIN SECTIONS ═══════════ -->
+<main>
+
+<!-- ─── PREDICT SECTION ─── -->
+<section class="section" id="predict" style="display:none">
+  <div class="section-header">
+    <h2>Patient <em>Diagnosis</em></h2>
+    <p>Fill in the patient's clinical data to receive an AI-powered thyroid classification.</p>
+  </div>
+
+  <div class="form-card">
+    <!-- Step Indicator -->
+    <div class="step-bar">
+      <div class="step active" id="step-dot-1"><span>1</span><label>Patient</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-2"><span>2</span><label>Lab Values</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-3"><span>3</span><label>Conditions</label></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-dot-4"><span>4</span><label>Model</label></div>
+    </div>
+
+    <!-- Step 1: Patient Info -->
+    <div class="form-step" id="form-step-1">
+      <h3 class="step-title">Patient Information</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="age" placeholder="e.g. 45" min="0" max="120"/>
+        </div>
+        <div class="form-group">
+          <label>Sex</label>
+          <select id="sex">
+            <option value="">Select</option>
+            <option value="F">Female</option>
+            <option value="M">Male</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Referral Source</label>
+          <select id="referral_source">
+            <option value="other">Other</option>
+            <option value="SVHC">SVHC</option>
+            <option value="SVI">SVI</option>
+            <option value="STMW">STMW</option>
+            <option value="SVHD">SVHD</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-nav">
+        <div></div>
+        <button class="btn btn-primary" onclick="goStep(2)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Lab Values -->
+    <div class="form-step hidden" id="form-step-2">
+      <h3 class="step-title">Laboratory Values</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>TSH <span class="unit">(mIU/L)</span></label>
+          <input type="number" id="TSH" placeholder="Normal: 0.4–4.0" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>T3 <span class="unit">(nmol/L)</span></label>
+          <input type="number" id="T3" placeholder="Normal: 1.2–2.1" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>TT4 <span class="unit">(nmol/L)</span></label>
+          <input type="number" id="TT4" placeholder="Normal: 58–140" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>T4U</label>
+          <input type="number" id="T4U" placeholder="Normal: 0.8–1.2" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>FTI</label>
+          <input type="number" id="FTI" placeholder="Normal: 65–155" step="0.1"/>
+        </div>
+        <div class="form-group">
+          <label>TBG <span class="unit">(nmol/L)</span></label>
+          <input type="number" id="TBG" placeholder="Normal: 10–54" step="0.1"/>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-item">
+          <label>TSH Measured</label>
+          <label class="toggle"><input type="checkbox" id="TSH_measured" checked/><span></span></label>
+        </div>
+        <div class="toggle-item">
+          <label>T3 Measured</label>
+          <label class="toggle"><input type="checkbox" id="T3_measured"/><span></span></label>
+        </div>
+        <div class="toggle-item">
+          <label>TT4 Measured</label>
+          <label class="toggle"><input type="checkbox" id="TT4_measured" checked/><span></span></label>
+        </div>
+        <div class="toggle-item">
+          <label>T4U Measured</label>
+          <label class="toggle"><input type="checkbox" id="T4U_measured" checked/><span></span></label>
+        </div>
+        <div class="toggle-item">
+          <label>FTI Measured</label>
+          <label class="toggle"><input type="checkbox" id="FTI_measured" checked/><span></span></label>
+        </div>
+        <div class="toggle-item">
+          <label>TBG Measured</label>
+          <label class="toggle"><input type="checkbox" id="TBG_measured"/><span></span></label>
+        </div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Clinical Conditions -->
+    <div class="form-step hidden" id="form-step-3">
+      <h3 class="step-title">Clinical Conditions</h3>
+      <div class="toggle-grid">
+        <div class="toggle-card"><label>On Thyroxine</label><label class="toggle"><input type="checkbox" id="on_thyroxine"/><span></span></label></div>
+        <div class="toggle-card"><label>Query Thyroxine</label><label class="toggle"><input type="checkbox" id="query_on_thyroxine"/><span></span></label></div>
+        <div class="toggle-card"><label>Antithyroid Meds</label><label class="toggle"><input type="checkbox" id="on_antithyroid_meds"/><span></span></label></div>
+        <div class="toggle-card"><label>Sick</label><label class="toggle"><input type="checkbox" id="sick"/><span></span></label></div>
+        <div class="toggle-card"><label>Pregnant</label><label class="toggle"><input type="checkbox" id="pregnant"/><span></span></label></div>
+        <div class="toggle-card"><label>Thyroid Surgery</label><label class="toggle"><input type="checkbox" id="thyroid_surgery"/><span></span></label></div>
+        <div class="toggle-card"><label>I131 Treatment</label><label class="toggle"><input type="checkbox" id="I131_treatment"/><span></span></label></div>
+        <div class="toggle-card"><label>Query Hypothyroid</label><label class="toggle"><input type="checkbox" id="query_hypothyroid"/><span></span></label></div>
+        <div class="toggle-card"><label>Query Hyperthyroid</label><label class="toggle"><input type="checkbox" id="query_hyperthyroid"/><span></span></label></div>
+        <div class="toggle-card"><label>Lithium</label><label class="toggle"><input type="checkbox" id="lithium"/><span></span></label></div>
+        <div class="toggle-card"><label>Goitre</label><label class="toggle"><input type="checkbox" id="goitre"/><span></span></label></div>
+        <div class="toggle-card"><label>Tumor</label><label class="toggle"><input type="checkbox" id="tumor"/><span></span></label></div>
+        <div class="toggle-card"><label>Hypopituitary</label><label class="toggle"><input type="checkbox" id="hypopituitary"/><span></span></label></div>
+        <div class="toggle-card"><label>Psych</label><label class="toggle"><input type="checkbox" id="psych"/><span></span></label></div>
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(4)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Model Selection -->
+    <div class="form-step hidden" id="form-step-4">
+      <h3 class="step-title">Select Classification Model</h3>
+      <div class="model-grid" id="model-grid">
+        <!-- populated by JS -->
+      </div>
+      <div class="form-nav">
+        <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+        <button class="btn btn-primary btn-diagnose" onclick="submitPrediction()">
+          <span id="diagnose-text">Run Diagnosis</span>
+          <div class="btn-spinner hidden" id="diagnose-spinner"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card hidden" id="result-card">
+    <div class="result-header">
+      <div class="result-icon" id="result-icon">⚕</div>
+      <div>
+        <div class="result-label">Thyroid Classification Result</div>
+        <div class="result-class" id="result-class">—</div>
+      </div>
+    </div>
+    <div class="result-body">
+      <div class="result-pill" id="result-risk"></div>
+      <div class="result-rec" id="result-rec"></div>
+      <div class="result-meta" id="result-meta"></div>
+    </div>
+    <div class="result-all" id="result-all-models"></div>
+    <button class="btn btn-ghost" style="margin-top:1.5rem" onclick="resetForm()">New Diagnosis</button>
+  </div>
+</section>
+
+<!-- ─── BATCH SECTION ─── -->
+<section class="section" id="batch" style="display:none">
+  <div class="section-header">
+    <h2>Batch <em>Prediction</em></h2>
+    <p>Upload a CSV file with multiple patients to receive bulk thyroid classifications.</p>
+  </div>
+  <div class="form-card">
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-input').click()" ondragover="dragOver(event)" ondrop="dropFile(event)" ondragleave="dragLeave()">
+      <div class="upload-icon">📂</div>
+      <div class="upload-text">Drop CSV here or <u>click to browse</u></div>
+      <div class="upload-hint">Required columns: age, sex, TSH, T3, TT4, T4U, FTI, TBG...</div>
+      <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="fileSelected(event)"/>
+      <div class="upload-filename hidden" id="upload-filename"></div>
+    </div>
+    <div class="form-group" style="margin-top:1.5rem">
+      <label>Model</label>
+      <select id="batch-model">
+        <option>Gradient Boosting</option>
+        <option>Random Forest</option>
+        <option>XGBoost</option>
+        <option>LightGBM</option>
+        <option>CatBoost</option>
+        <option>Extra Trees</option>
+        <option>Logistic Regression</option>
+        <option>Deep Neural Network</option>
+        <option>1D CNN</option>
+        <option>Ensemble</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="runBatchPredict()" id="batch-btn">
+      <span id="batch-text">Run Batch Prediction</span>
+      <div class="btn-spinner hidden" id="batch-spinner"></div>
+    </button>
+    <div class="batch-results hidden" id="batch-results"></div>
+  </div>
+</section>
+
+<!-- ─── DASHBOARD SECTION ─── -->
+<section class="section" id="dashboard" style="display:none">
+  <div class="section-header">
+    <h2>Model <em>Analytics</em></h2>
+    <p>Performance metrics across all 10 classification models.</p>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="metric-row" id="metric-row">
+    <!-- populated by JS -->
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <div class="chart-card wide">
+      <h3>Accuracy & F1-Score Comparison</h3>
+      <canvas id="barChart" height="120"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Accuracy Ranking</h3>
+      <canvas id="radarChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Feature Importance (Top 10)</h3>
+      <canvas id="featureChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT SECTION ─── -->
+<section class="section" id="contact" style="display:none">
+  <div class="section-header">
+    <h2>Get in <em>Touch</em></h2>
+    <p>Questions about ThyroAI? Reach out to our clinical AI team.</p>
+  </div>
+  <div class="form-card contact-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="contact-name" placeholder="Dr. Jane Smith"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="contact-email" placeholder="jane@hospital.org"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Message</label>
+      <textarea id="contact-msg" rows="5" placeholder="Tell us about your use case..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitContact()">
+      <span id="contact-text">Send Message</span>
+      <div class="btn-spinner hidden" id="contact-spinner"></div>
+    </button>
+    <div class="contact-success hidden" id="contact-success">
+      ✅ Message sent! We'll get back to you shortly.
+    </div>
+    <div class="contact-error hidden" id="contact-error"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">Thyro<em>AI</em></div>
+    <p>UCI Thyroid Dataset · For research and educational use only. Not a substitute for clinical judgement.</p>
+    <p style="margin-top:.5rem;opacity:.4">© 2025 ThyroAI. Built with FastAPI + Chart.js.</p>
+  </div>
+</footer>
+
+<!-- Toast Notification -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
